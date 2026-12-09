@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Custom &amp; Gift Desktop OS v3.0</title>
+  <link rel="stylesheet" href="styles/os.css" />
+  <link rel="stylesheet" href="styles/apps.css" />
+</head>
+<body>
+  <!-- Boot Splash -->
+  <div id="bootSplash" class="boot-splash">
+    <div class="boot-logo">QA</div>
+    <div class="boot-title">QA Custom &amp; Gift Desktop OS</div>
+    <div class="boot-sub">Phiên bản v3.0 • Hệ điều hành cá nhân không viền</div>
+    <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    <div class="boot-hint">Phím thoát khẩn cấp về Windows: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> &nbsp;|&nbsp; Trợ Lý AI QA: <kbd>Alt</kbd>+<kbd>Space</kbd></div>
+  </div>
+
+  <!-- Wallpaper Layer -->
+  <div id="wallpaperBg" class="wallpaper-bg preset-aurora-gift"></div>
+  <div id="wallpaperDim" class="wallpaper-dim"></div>
+
+  <!-- Top Menu Bar -->
+  <header id="topBar" class="top-bar">
+    <div class="top-left">
+      <button id="qaMenuBtn" class="qa-pill-btn" title="Menu hệ thống QA OS">
+        <span class="qa-badge">QA</span>
+        <span>QA OS v3.0</span>
+      </button>
+      <span id="activeAppLabel" class="active-app-label">Màn hình chính</span>
+    </div>
+
+    <div class="top-center">
+      <button id="aiTopBtn" class="top-chip ai-chip" title="Mở Trợ Lý AI QA (Alt+Space)">
+        <span>✨</span>
+        <span>Trợ Lý AI QA</span>
+        <kbd>Alt+Space</kbd>
+      </button>
+    </div>
+
+    <div class="top-right">
+      <button id="boostTopBtn" class="top-chip" title="Mở QA Boost — Khóa cache 50MB">
+        <span>🚀</span>
+        <span id="topTelemetry">RAM --% • Cache --MB</span>
+      </button>
+      <button id="ecoTopBtn" class="top-chip" title="Bật/Tắt Eco Mode">
+        <span>🍃</span>
+        <span id="ecoTopLabel">Eco: Tắt</span>
+      </button>
+      <button id="remoteTopBtn" class="top-chip" title="Mở QA Remote Offline">
+        <span id="remoteDot" class="status-dot"></span>
+        <span>Remote</span>
+      </button>
+      <button id="musicTopBtn" class="top-chip" title="Mở QA Music Offline">
+        <span>🎵</span>
+        <span id="topMusicTitle">Offline Music</span>
+      </button>
+      <div id="clockDisplay" class="clock-display" title="Nhấn để mở Trung tâm điều khiển">--:--</div>
+      <button id="emergencyExitBtn" class="top-exit-btn" title="Thoát khẩn cấp về Windows (Ctrl+Alt+Shift+Q)">✕</button>
+    </div>
+  </header>
+
+  <!-- QA System Dropdown Menu -->
+  <div id="qaMenu" class="dropdown-menu hidden">
+    <div class="menu-header">
+      <strong>QA Custom &amp; Gift Desktop OS</strong>
+      <small>v3.0.0 • Electron Frameless Overlay</small>
+    </div>
+    <button class="menu-item" data-menu="settings">⚙️ Cài Đặt Sâu &amp; Cập nhật OS</button>
+    <button class="menu-item" data-menu="store">🏪 QA Store — Quét &amp; Ghim .EXE</button>
+    <button class="menu-item" data-menu="boost">🚀 QA Boost — Khóa Cache 50MB</button>
+    <button class="menu-item" data-menu="cloud">☁️ QA Personal Cloud</button>
+    <button class="menu-item" data-menu="remote">📱 QA Remote (QR + PIN 4 số)</button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" data-menu="lock">🔒 Khóa màn hình OS</button>
+    <button class="menu-item" data-menu="minimize">🗕 Thu nhỏ tạm về Windows</button>
+    <button class="menu-item danger" data-menu="exit">⏻ Thoát khẩn cấp (Ctrl+Alt+Shift+Q)</button>
+  </div>
+
+  <!-- Desktop Canvas -->
+  <main id="desktop" class="desktop">
+    <!-- Left Icon Grid -->
+    <div id="desktopIcons" class="desktop-icons"></div>
+
+    <!-- Right Widgets Stack -->
+    <aside id="desktopWidgets" class="desktop-widgets">
+      <div class="widget-card clock-widget">
+        <div id="widgetTime" class="widget-big-time">12:00</div>
+        <div id="widgetDate" class="widget-date">Thứ Ba, 08/12/2026</div>
+        <div class="widget-greeting">✨ Chào mừng trở lại QA Custom &amp; Gift Studio!</div>
+        <div class="widget-quick-row">
+          <button class="mini-btn" onclick="window.QAApp.openApp('donhang')">🛒 Đơn Hàng</button>
+          <button class="mini-btn" onclick="window.QAApp.openApp('khungin')">🖼️ KhungIn</button>
+          <button class="mini-btn" onclick="window.QAApp.openApp('zalo')">💬 Zalo</button>
+        </div>
+      </div>
+
+      <div class="widget-card music-widget">
+        <div class="widget-head">
+          <span>🎵 QA Music Offline</span>
+          <span id="wMusicBadge" class="pill-mini">Không cần mạng</span>
+        </div>
+        <div id="wMusicTrack" class="w-music-title">Chưa phát bài nào</div>
+        <div id="wMusicArtist" class="w-music-artist">Thêm nhạc máy tính hoặc tải link YouTube</div>
+        <div class="w-music-controls">
+          <button onclick="window.QAMusicUI && window.QAMusicUI.prev()">⏮</button>
+          <button id="wMusicPlayBtn" class="play-circle" onclick="window.QAMusicUI && window.QAMusicUI.togglePlay()">▶</button>
+          <button onclick="window.QAMusicUI && window.QAMusicUI.next()">⏭</button>
+          <button onclick="window.QAApp.openApp('music')" title="Mở QA Music">↗</button>
+        </div>
+      </div>
+
+      <div class="widget-card boost-widget">
+        <div class="widget-head">
+          <span>🚀 QA Boost Monitor</span>
+          <button class="mini-btn" onclick="window.QABoostUI && window.QABoostUI.cleanNow()">Dọn ngay</button>
+        </div>
+        <div class="stat-row">
+          <span>RAM Hệ thống</span>
+          <strong id="wRamText">--%</strong>
+        </div>
+        <div class="mini-progress"><div id="wRamBar" class="mini-progress-fill"></div></div>
+        <div class="stat-row" style="margin-top:8px;">
+          <span>Cache Lock (Giới hạn 50MB)</span>
+          <strong id="wCacheText">0 / 50 MB</strong>
+        </div>
+        <div class="mini-progress"><div id="wCacheBar" class="mini-progress-fill cyan"></div></div>
+      </div>
+    </aside>
+
+    <!-- Floating Windows Container -->
+    <div id="windowLayer" class="window-layer"></div>
+  </main>
+
+  <!-- Bottom Glassmorphic Dock -->
+  <nav id="dockWrap" class="dock-wrap">
+    <div id="dock" class="dock"></div>
+  </nav>
+
+  <!-- Trợ Lý AI QA Spotlight Overlay (Alt+Space) -->
+  <div id="aiOverlay" class="ai-overlay hidden">
+    <div class="ai-modal">
+      <div class="ai-header">
+        <div class="ai-orb">✨</div>
+        <div>
+          <div class="ai-title">Trợ Lý AI QA <span class="pill-mini">Alt+Space</span></div>
+          <div class="ai-sub">Tự thao tác App • Giọng nói tiếng Việt • Đọc &amp; Trả lời Zalo / Facebook</div>
+        </div>
+        <div class="ai-header-actions">
+          <button id="aiVoiceToggle" class="icon-btn active" title="Bật/tắt đọc phản hồi tiếng Việt">🔊</button>
+          <button id="aiConfigToggle" class="icon-btn" title="Cấu hình API / Mẫu trả lời shop">⚙️</button>
+          <button id="aiCloseBtn" class="icon-btn" title="Đóng (Esc)">✕</button>
+        </div>
+      </div>
+
+      <!-- Optional AI Settings Drawer -->
+      <div id="aiConfigDrawer" class="ai-config-drawer hidden">
+        <div class="form-grid-3">
+          <div>
+            <label>Bộ xử lý AI</label>
+            <select id="aiProviderSel">
+              <option value="local">Offline Tự hành QA (Không cần Key)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI API</option>
+              <option value="ollama">Ollama Local</option>
+            </select>
+          </div>
+          <div>
+            <label>Model</label>
+            <input id="aiModelInp" type="text" placeholder="gemini-2.0-flash" />
+          </div>
+          <div>
+            <label>API Key (tùy chọn)</label>
+            <input id="aiApiKeyInp" type="password" placeholder="Dán key nếu dùng Cloud AI" />
+          </div>
+        </div>
+        <div class="ai-cfg-row">
+          <label class="checkbox-inline">
+            <input id="aiAutoSendChk" type="checkbox" />
+            <span>Tự bấm gửi ngay khi trả lời Zalo/Facebook (tắt = điền sẵn vào khung chat để bạn duyệt)</span>
+          </label>
+          <button id="aiSaveCfgBtn" class="btn-primary sm">Lưu cấu hình AI</button>
+        </div>
+      </div>
+
+      <!-- Quick Autonomous Action Chips -->
+      <div class="ai-chips">
+        <button class="ai-chip-btn" data-ai-cmd="Đọc tin nhắn mới trên Zalo">💬 Đọc tin Zalo</button>
+        <button class="ai-chip-btn" data-ai-cmd="Đọc tin nhắn mới trên Facebook">📘 Đọc tin Facebook</button>
+        <button class="ai-chip-btn" data-ai-cmd="Mở Đơn Hàng QA và KhungIn Studio">🛒 Mở Đơn Hàng &amp; KhungIn</button>
+        <button class="ai-chip-btn" data-ai-cmd="Dọn RAM 50MB ngay">🚀 Dọn RAM 50MB</button>
+        <button class="ai-chip-btn" data-ai-cmd="Ngủ đông app nền">❄️ Ngủ đông App nền</button>
+        <button class="ai-chip-btn" data-ai-cmd="Sao lưu dữ liệu lên Cloud">☁️ Sao lưu Cloud</button>
+      </div>
+
+      <!-- Chat Feed -->
+      <div id="aiMessages" class="ai-messages"></div>
+
+      <!-- Quick Shop Reply Templates for Zalo / Facebook -->
+      <div class="ai-social-bar">
+        <span class="social-bar-label">Trả lời nhanh khách QA:</span>
+        <select id="aiSocialTarget">
+          <option value="zalo">Zalo Web</option>
+          <option value="facebook">Facebook</option>
+        </select>
+        <div id="aiQuickReplies" class="quick-reply-chips"></div>
+      </div>
+
+      <!-- Input + Vietnamese Mic -->
+      <div class="ai-input-bar">
+        <button id="aiMicBtn" class="mic-btn" title="Nhấn để nói tiếng Việt">🎤</button>
+        <input id="aiPromptInput" type="text" placeholder="Nói hoặc nhập lệnh... VD: 'Trả lời Zalo: Dạ shop đã nhận đơn ạ!' hoặc 'Mở Canva'" />
+        <button id="aiSendBtn" class="btn-primary">Thực thi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Right-Click Context Menu -->
+  <div id="contextMenu" class="dropdown-menu hidden">
+    <button class="menu-item" data-ctx="wallpaper">🖼️ Đổi &amp; Cắt hình nền trực tiếp</button>
+    <button class="menu-item" data-ctx="ai">✨ Mở Trợ Lý AI QA (Alt+Space)</button>
+    <button class="menu-item" data-ctx="store">📌 Ghim ứng dụng Windows (.EXE)</button>
+    <button class="menu-item" data-ctx="boost">🚀 Dọn Cache 50MB &amp; Tối ưu RAM</button>
+    <button class="menu-item" data-ctx="hibernate">❄️ Ngủ đông các App chạy nền</button>
+    <div class="menu-sep"></div>
+    <button class="menu-item" data-ctx="widgets">🧩 Ẩn/Hiện Widget màn hình</button>
+    <button class="menu-item" data-ctx="update">⬆️ Cập nhật OS (.zip/.qaupdate/.exe)</button>
+  </div>
+
+  <!-- Lock Screen Overlay -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="lock-time" id="lockTime">12:00</div>
+      <div class="lock-date" id="lockDate">QA Custom &amp; Gift Desktop OS v3.0</div>
+      <div id="lockPinWrap" class="lock-pin-wrap hidden">
+        <input id="lockPinInput" type="password" maxlength="8" placeholder="Nhập mã PIN mở khóa" />
+      </div>
+      <button id="unlockBtn" class="btn-primary lg">🔓 Mở khóa hệ điều hành</button>
+      <div class="lock-hint">Thoát khẩn cấp: Ctrl + Alt + Shift + Q</div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <!-- Hidden Audio Element for QA Music Offline Engine -->
+  <audio id="qaAudioEngine" preload="metadata"></audio>
+
+  <!-- Renderer Modules -->
+  <script src="js/os-core.js"></script>
+  <script src="js/webapps.js"></script>
+  <script src="js/app-settings.js"></script>
+  <script src="js/app-store.js"></script>
+  <script src="js/app-music.js"></script>
+  <script src="js/app-cloud.js"></script>
+  <script src="js/app-boost.js"></script>
+  <script src="js/app-remote.js"></script>
+  <script src="js/app-ai.js"></script>
+  <script src="js/bootstrap.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "name": "qa-custom-gift-os",
+  "version": "3.0.0",
+  "description": "QA Custom & Gift Desktop OS v3.0 — Hệ điều hành cá nhân Electron không viền cho Windows",
+  "author": "QA Custom & Gift",
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/generate-icons.js",
+    "build:win": "npm run icons && electron-builder --win portable --x64",
+    "pack:win": "npm run icons && electron-builder --win portable --x64 --dir"
+  },
+  "dependencies": {
+    "@distube/ytdl-core": "^4.16.12",
+    "adm-zip": "^0.5.16",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.qacustomgift.desktop.os",
+    "productName": "QA Custom & Gift OS",
+    "copyright": "Copyright © 2026 QA Custom & Gift",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": true
+    },
+    "portable": {
+      "artifactName": "QA-Custom-Gift-OS-Portable.exe",
+      "splashImage": null
+    }
+  }
+}

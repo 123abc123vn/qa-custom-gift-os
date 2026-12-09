@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QA Remote — Điều khiển QA Custom &amp; Gift OS</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 65%);
+      color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(15, 23, 42, 0.85); border-bottom: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: rgba(56,189,248,0.16); color: #38bdf8; }
+
+    #pinScreen {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; gap: 18px; text-align: center;
+    }
+    .pin-card {
+      width: 100%; max-width: 340px; padding: 24px; border-radius: 22px;
+      background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
+    .pin-box {
+      width: 48px; height: 56px; border-radius: 14px; font-size: 26px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.8); border: 2px solid rgba(148,163,184,0.28); color: #38bdf8;
+    }
+    .pin-box.filled { border-color: #38bdf8; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .key {
+      height: 54px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(51, 65, 85, 0.55); color: #fff; font-size: 20px; font-weight: 600;
+      cursor: pointer;
+    }
+    .key:active { background: rgba(56, 189, 248, 0.35); transform: scale(0.96); }
+    .err { color: #f87171; font-size: 13px; min-height: 18px; }
+
+    #remoteApp { display: none; flex: 1; padding: 14px; max-width: 540px; width: 100%; margin: 0 auto; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab {
+      padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(30,41,59,0.65); color: #cbd5e1; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .tab.active { background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; border-color: transparent; }
+
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .touchpad {
+      height: 230px; border-radius: 20px;
+      background: linear-gradient(145deg, rgba(30,41,59,0.85), rgba(15,23,42,0.95));
+      border: 1px solid rgba(56,189,248,0.28);
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      color: rgba(148,163,184,0.7); font-size: 13px; touch-action: none; position: relative;
+    }
+    .mouse-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 12px 10px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(30,41,59,0.8); color: #f8fafc; font-weight: 600; font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:active { background: rgba(56,189,248,0.35); transform: scale(0.97); }
+    .btn.primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; }
+    .btn.danger { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .input-row { display: flex; gap: 8px; }
+    input[type=text] {
+      flex: 1; padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(15,23,42,0.85); color: #fff; font-size: 14px; outline: none; user-select: text;
+    }
+    .card {
+      padding: 14px; border-radius: 16px; background: rgba(30,41,59,0.65);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .card h4 { margin: 0 0 10px; font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    #screenPreview { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); display: none; margin-top: 8px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.95); border: 1px solid #38bdf8; color: #e0f2fe;
+      padding: 8px 16px; border-radius: 99px; font-size: 13px; display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span id="connDot" class="dot"></span>
+      <span>QA Remote v3.0</span>
+    </div>
+    <span class="badge">Offline Wi-Fi / Hotspot</span>
+  </header>
+
+  <section id="pinScreen">
+    <div class="pin-card">
+      <h2 style="margin:0 0 6px;font-size:20px;">Kết nối QA Desktop OS</h2>
+      <p style="margin:0;font-size:13px;color:#94a3b8;">Nhập mã PIN 4 số hiển thị trên màn hình PC</p>
+      <div class="pin-dots">
+        <div class="pin-box" id="d0"></div>
+        <div class="pin-box" id="d1"></div>
+        <div class="pin-box" id="d2"></div>
+        <div class="pin-box" id="d3"></div>
+      </div>
+      <div id="pinErr" class="err"></div>
+      <div class="keypad">
+        <button class="key" onclick="pressPin('1')">1</button>
+        <button class="key" onclick="pressPin('2')">2</button>
+        <button class="key" onclick="pressPin('3')">3</button>
+        <button class="key" onclick="pressPin('4')">4</button>
+        <button class="key" onclick="pressPin('5')">5</button>
+        <button class="key" onclick="pressPin('6')">6</button>
+        <button class="key" onclick="pressPin('7')">7</button>
+        <button class="key" onclick="pressPin('8')">8</button>
+        <button class="key" onclick="pressPin('9')">9</button>
+        <button class="key" onclick="clearPin()">C</button>
+        <button class="key" onclick="pressPin('0')">0</button>
+        <button class="key" onclick="backPin()">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="remoteApp">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('pad', this)">🖱 Chuột</button>
+      <button class="tab" onclick="switchTab('apps', this)">📱 Ứng dụng</button>
+      <button class="tab" onclick="switchTab('media', this)">🎵 Nhạc &amp; AI</button>
+      <button class="tab" onclick="switchTab('sys', this)">⚡ Hệ thống</button>
+    </div>
+
+    <div id="tab-pad" class="panel active">
+      <div id="touchpad" class="touchpad">
+        <div style="font-size:26px;margin-bottom:6px;">👆</div>
+        <div>Vuốt để di chuyển chuột • Chạm nhẹ = Click trái</div>
+      </div>
+      <div class="mouse-btns">
+        <button class="btn" onclick="sendCmd('mouse_click', {button:'left'})">Click Trái</button>
+        <button class="btn" onclick="sendCmd('mouse_click', {button:'double'})">Nhấp Đúp</button>
+        <button class="btn" onclick="sendCmd('mouse_click', {button:'right'})">Click Phải</button>
+      </div>
+      <div class="mouse-btns">
+        <button class="btn" onclick="sendCmd('mouse_scroll', {delta:220})">⬆ Cuộn Lên</button>
+        <button class="btn" onclick="sendCmd('key_press', {key:'ENTER'})">↵ Enter</button>
+        <button class="btn" onclick="sendCmd('mouse_scroll', {delta:-220})">⬇ Cuộn Xuống</button>
+      </div>
+      <div class="card">
+        <h4>Nhập văn bản sang PC</h4>
+        <div class="input-row">
+          <input id="typeInput" type="text" placeholder="Gõ chữ rồi bấm Gửi..." />
+          <button class="btn primary" onclick="sendTyped()">Gửi</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-apps" class="panel">
+      <div class="card">
+        <h4>Mở nhanh cửa sổ nổi trên QA OS</h4>
+        <div class="grid-2">
+          <button class="btn" onclick="sendCmd('open_app', {appId:'donhang'})">🛒 Đơn Hàng QA</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'zalo'})">💬 Zalo Web</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'khungin'})">🖼️ KhungIn Studio</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'canva'})">🎨 Canva</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'facebook'})">📘 Facebook</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'music'})">🎵 QA Music</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'cloud'})">☁️ QA Cloud</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'store'})">🏪 QA Store</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'boost'})">🚀 QA Boost</button>
+          <button class="btn" onclick="sendCmd('open_app', {appId:'settings'})">⚙️ Cài Đặt Sâu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-media" class="panel">
+      <div class="card">
+        <h4>Điều khiển QA Music Offline</h4>
+        <div class="mouse-btns" style="margin-bottom:8px;">
+          <button class="btn" onclick="sendCmd('music', {action:'prev'})">⏮ Trước</button>
+          <button class="btn primary" onclick="sendCmd('music', {action:'toggle'})">⏯ Phát/Dừng</button>
+          <button class="btn" onclick="sendCmd('music', {action:'next'})">⏭ Tiếp</button>
+        </div>
+        <div class="mouse-btns">
+          <button class="btn" onclick="sendCmd('volume', {delta:-10})">🔉 Giảm</button>
+          <button class="btn" onclick="sendCmd('volume', {mute:true})">🔇 Tắt tiếng</button>
+          <button class="btn" onclick="sendCmd('volume', {delta:10})">🔊 Tăng</button>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Ra lệnh cho Trợ Lý AI QA</h4>
+        <div class="input-row">
+          <input id="aiInput" type="text" placeholder="VD: Đọc tin nhắn Zalo, Mở Canva..." />
+          <button class="btn primary" onclick="sendAi()">Chạy AI</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-sys" class="panel">
+      <div class="card">
+        <h4>Hành động nhanh hệ thống</h4>
+        <div class="grid-2">
+          <button class="btn primary" onclick="sendCmd('boost_clean')">🧹 Dọn RAM 50MB</button>
+          <button class="btn" onclick="sendCmd('hibernate_bg')">❄️ Ngủ đông App nền</button>
+          <button class="btn" onclick="sendCmd('toggle_eco')">🍃 Bật/Tắt Eco Mode</button>
+          <button class="btn" onclick="sendCmd('lock_screen')">🔒 Khóa màn hình</button>
+          <button class="btn" onclick="sendCmd('screenshot')">📸 Xem màn hình PC</button>
+          <button class="btn danger" onclick="sendCmd('close_all')">✕ Đóng mọi cửa sổ</button>
+        </div>
+        <img id="screenPreview" alt="Màn hình PC" />
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let pinBuffer = '';
+    let ws = null;
+    let authed = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.style.display = 'none', 2200);
+    }
+
+    function updatePinUI() {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('d' + i);
+        el.textContent = pinBuffer[i] ? '●' : '';
+        el.classList.toggle('filled', !!pinBuffer[i]);
+      }
+    }
+
+    function pressPin(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      updatePinUI();
+      document.getElementById('pinErr').textContent = '';
+      if (pinBuffer.length === 4) connectWithPin(pinBuffer);
+    }
+
+    function clearPin() { pinBuffer = ''; updatePinUI(); }
+    function backPin() { pinBuffer = pinBuffer.slice(0, -1); updatePinUI(); }
+
+    function connectWithPin(pin) {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${location.host}`);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'auth', pin, device: navigator.userAgent.slice(0, 60) }));
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'auth_ok') {
+            authed = true;
+            document.getElementById('connDot').classList.add('ok');
+            document.getElementById('pinScreen').style.display = 'none';
+            document.getElementById('remoteApp').style.display = 'block';
+            showToast('Đã kết nối QA Custom & Gift OS!');
+          } else if (msg.type === 'auth_fail') {
+            document.getElementById('pinErr').textContent = 'Sai mã PIN 4 số. Vui lòng thử lại!';
+            clearPin();
+            ws.close();
+          } else if (msg.type === 'screenshot' && msg.dataUrl) {
+            const img = document.getElementById('screenPreview');
+            img.src = msg.dataUrl;
+            img.style.display = 'block';
+            showToast('Đã cập nhật ảnh màn hình PC');
+          } else if (msg.type === 'ack' && msg.message) {
+            showToast(msg.message);
+          }
+        } catch (_) {}
+      };
+      ws.onclose = () => {
+        document.getElementById('connDot').classList.remove('ok');
+        if (authed) {
+          showToast('Mất kết nối — chạm tải lại nếu cần');
+        }
+      };
+    }
+
+    function sendCmd(action, payload = {}) {
+      if (!ws || ws.readyState !== 1) return showToast('Chưa kết nối PC!');
+      ws.send(JSON.stringify({ type: 'command', action, payload }));
+    }
+
+    function sendTyped() {
+      const inp = document.getElementById('typeInput');
+      if (!inp.value.trim()) return;
+      sendCmd('type_text', { text: inp.value });
+      inp.value = '';
+    }
+
+    function sendAi() {
+      const inp = document.getElementById('aiInput');
+      if (!inp.value.trim()) return;
+      sendCmd('ai_prompt', { text: inp.value.trim() });
+      inp.value = '';
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+    }
+
+    // Touchpad gestures
+    const pad = document.getElementById('touchpad');
+    let lastX = 0, lastY = 0, moved = false, lastSend = 0;
+    pad.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      lastX = t.clientX; lastY = t.clientY; moved = false;
+    });
+    pad.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      const dx = Math.round((t.clientX - lastX) * 2.1);
+      const dy = Math.round((t.clientY - lastY) * 2.1);
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+        moved = true;
+        const now = Date.now();
+        if (now - lastSend > 28) {
+          sendCmd('mouse_move', { dx, dy });
+          lastSend = now;
+        }
+        lastX = t.clientX; lastY = t.clientY;
+      }
+    }, { passive: false });
+    pad.addEventListener('touchend', () => {
+      if (!moved) sendCmd('mouse_click', { button: 'left' });
+    });
+
+    // Auto-connect if QR code included ?pin=XXXX
+    const urlPin = new URLSearchParams(location.search).get('pin');
+    if (urlPin && /^\d{4}$/.test(urlPin)) {
+      pinBuffer = urlPin;
+      updatePinUI();
+      connectWithPin(urlPin);
+    }
+  </script>
+</body>
+</html>
