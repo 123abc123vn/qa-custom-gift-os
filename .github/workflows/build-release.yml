@@ -1,10 +1,15 @@
-name: Build Windows Portable Release
+name: Build & Publish Windows Portable Release
 
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v3.0.0)'
+        required: true
+        default: 'v3.0.0'
 
 permissions:
   contents: write
@@ -27,8 +32,45 @@ jobs:
       - name: Build QA-Custom-Gift-OS-Portable.exe
         run: npm run build:win
 
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: QA-Custom-Gift-OS-Portable
-          path: dist/QA-Custom-Gift-OS-Portable.exe
+      - name: Compute SHA-256 and Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+        run: |
+          $exe = "dist/QA-Custom-Gift-OS-Portable.exe"
+          if (-not (Test-Path $exe)) { throw "Missing $exe" }
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          $sizeMB = [math]::Round((Get-Item $exe).Length / 1MB, 2)
+          $notes = @"
+          ## QA Custom & Gift Desktop OS v3.0
+
+          Bản phát hành Windows Portable chạy ngay không cần cài đặt: **QA-Custom-Gift-OS-Portable.exe** ($sizeMB MB)
+
+          ### Tính năng nổi bật
+          - **Electron không viền đè Windows** với phím thoát khẩn cấp toàn cục ``Ctrl+Alt+Shift+Q``
+          - **Cửa sổ nổi tích hợp sẵn**: Đơn Hàng QA (https://wedshop16.pages.dev), Zalo Web, KhungIn Studio (https://khungin-studio.pages.dev), Canva, Facebook (lưu phiên đăng nhập bền vững)
+          - **Cài Đặt Sâu**: Tab Cập nhật OS thủ công bằng tệp ``.zip`` / ``.qaupdate`` / ``.exe`` + trình cắt/kéo/zoom hình nền trực tiếp
+          - **QA Store**: Quét mọi phần mềm Windows đang cài & ghim ``.EXE`` lên Dock/Desktop
+          - **QA Music Offline**: Thêm nhạc thư viện máy & tải link YouTube lưu nghe Offline không cần mạng
+          - **QA Personal Cloud**: Gộp nhiều kho Google Drive / OneDrive / NAS / WebDAV & sao lưu toàn máy
+          - **Trợ Lý AI QA (``Alt+Space``)**: Tự thao tác app, giọng nói tiếng Việt, đọc & trả lời tin nhắn Zalo/Facebook
+          - **QA Boost**: Khóa cache 50MB, ngủ đông app nền, Eco Mode
+          - **QA Remote Offline**: Điều khiển bằng điện thoại không cần mạng qua Wi-Fi/Hotspot + mã QR & PIN 4 số
+
+          **SHA-256:** ``$sha``
+          "@
+          $notes | Out-File -FilePath release-notes.md -Encoding utf8
+
+          $exists = $false
+          try {
+            gh release view $env:RELEASE_TAG *> $null
+            if ($LASTEXITCODE -eq 0) { $exists = $true }
+          } catch {}
+
+          if ($exists) {
+            gh release upload $env:RELEASE_TAG $exe --clobber
+            gh release edit $env:RELEASE_TAG --notes-file release-notes.md
+          } else {
+            gh release create $env:RELEASE_TAG $exe --title "QA Custom & Gift Desktop OS v3.0 (Windows Portable)" --notes-file release-notes.md
+          }
